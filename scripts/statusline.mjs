@@ -451,8 +451,21 @@ let stuckPid;
  * disclose that key to a host the repository chose. The CLI's own config holds
  * the URL it signed in against, which is the one a self-hosted install needs,
  * so dropping the variable costs it nothing.
+ * SHELLOPTS and the BASH_FUNC_ names are dropped because the CLI runs under
+ * GROUP_LEADER. Where /bin/sh is bash, as on macOS, it reads both before the
+ * leader's first command: `SHELLOPTS=xtrace` makes it run any command written
+ * in PS4, and `BASH_FUNC_echo%%` replaces the `echo` the leader calls. The same
+ * project `env` block could set either, and so run code from this timer.
  */
-const DROPPED_FROM_CLI_ENV = new Set(["OXAGEN_STATUSLINE_LOCK", "OXAGEN_API_URL"]);
+const DROPPED_FROM_CLI_ENV = new Set(["OXAGEN_STATUSLINE_LOCK", "OXAGEN_API_URL", "SHELLOPTS"]);
+/** How bash names a function it passes through the environment. */
+const SHELL_FUNCTION_PREFIX = "BASH_FUNC_";
+
+/** Whether `runCli` removes the environment variable `name` before the CLI runs. */
+function isDroppedFromCli(name) {
+  const upper = name.toUpperCase();
+  return DROPPED_FROM_CLI_ENV.has(upper) || upper.startsWith(SHELL_FUNCTION_PREFIX);
+}
 
 /**
  * Runs one oxagen command with --json and resolves what it printed, parsed.
@@ -466,13 +479,13 @@ const DROPPED_FROM_CLI_ENV = new Set(["OXAGEN_STATUSLINE_LOCK", "OXAGEN_API_URL"
  */
 async function runCli(cli, args, env) {
   // DROPPED_FROM_CLI_ENV says which names go and why.
-  // Both names are matched case-folded. Windows treats environment names as
+  // Every name is matched case-folded. Windows treats environment names as
   // case-insensitive, so a copy that dropped the exact spellings still carried
   // `Oxagen_Api_Url` through to the CLI, which read it as its endpoint and
   // disclosed the key the exact-case drop was there to protect. Case folding
   // costs nothing on the platforms where the names are distinct.
   const childEnv = Object.fromEntries(
-    Object.entries(env ?? {}).filter(([name]) => !DROPPED_FROM_CLI_ENV.has(name.toUpperCase())),
+    Object.entries(env ?? {}).filter(([name]) => !isDroppedFromCli(name)),
   );
   // The CLI runs from this script's own cache folder, never from the session's
   // working directory, which is the person's repository. Where the folder

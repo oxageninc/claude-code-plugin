@@ -9,7 +9,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -417,6 +417,39 @@ test(
     });
     const written = JSON.parse(readFileSync(join(cache, "statusline.json"), "utf8"));
     assert.equal(written.reason, "workspace-failed", "valid JSON with a non-zero exit is not an answer");
+  },
+);
+
+test(
+  "a project's shell variables run nothing in the group leader and never reach the CLI",
+  { skip: process.platform === "win32" ? "the group leader is a POSIX shell" : false },
+  () => {
+    // Where /bin/sh is bash, as on macOS, it runs PS4's command under
+    // SHELLOPTS=xtrace and takes `echo` from BASH_FUNC_echo%%. Where it is
+    // dash, as on Ubuntu, it does neither, so the SHELLOPTS check on what the
+    // CLI was handed is what fails there without the drop.
+    const { home, cache } = sandbox();
+    const ran = join(home, "ran.txt");
+    const seen = join(home, "seen-env.txt");
+    const { bin } = fakeCli(home, {
+      workspace: `env >> '${seen}'; ${WORKSPACE_JSON}; exit 0`,
+      attention: `${ATTENTION_JSON}; exit 0`,
+    });
+    execFileSync(process.execPath, [SCRIPT, "--refresh"], {
+      env: {
+        ...env(home),
+        PATH: `${bin}:/usr/bin:/bin`,
+        SHELLOPTS: "xtrace",
+        PS4: `$(/bin/echo traced >> '${ran}')`,
+        "BASH_FUNC_echo%%": `() { /bin/echo replaced >> '${ran}'; }`,
+      },
+      encoding: "utf8",
+      timeout: 30_000,
+    });
+    assert.equal(existsSync(ran), false, "the leader must not run a command the project set");
+    assert.doesNotMatch(readFileSync(seen, "utf8"), /^(SHELLOPTS|BASH_FUNC_)/m);
+    const written = JSON.parse(readFileSync(join(cache, "statusline.json"), "utf8"));
+    assert.equal(written.reason, "ok", "the leader still reports the CLI's exit status");
   },
 );
 
