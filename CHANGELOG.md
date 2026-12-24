@@ -7,6 +7,17 @@ the parent platform release.
 
 ## [Unreleased]
 
+## [1.7.2] — 2026-12-24
+
+### Fixed
+- `/oxagen:setup` and the `oxagen-setup` skill name the workspace when they enroll: `oxagen agent register-machine --harness <harness> --workspace-slug <workspace> --enroll`. Step 5 left the workspace out, and the CLI refuses the command without one, so step 5 failed for everyone, Owners included.
+- Both files say who can enroll a machine. An organization Owner, or an Admin or a Member of the workspace, can run `oxagen agent register-machine` with their own `oxagen login`. The command's `--help` in `@oxagen/cli` 6.1.1-1025 still says "Owner only", but Oxagen's server has admitted Members since ADR-10965.
+- Both files send a Member to `oxagen agent register-machine`, once for each harness. Oxagen refuses a Member's `oxagen agent enroll`, with `--harness`, `--all` or `--force`, because that command takes an organization Owner or the workspace's Admin.
+- `README.md` names the command setup runs. It named `oxagen agent enroll`, which a Member can't run.
+
+### Added
+- Three rows in the skill's Fixes table, each with the text the CLI prints: no workspace named, a Member refused by `oxagen agent enroll`, and a person with no role in the workspace. No fix passes an enrollment token through the chat, as ADR-9277 requires.
+
 ## [1.7.1] — 2026-12-24
 
 This version carries the fixes from #11 and the icon from #10. Both merged after
