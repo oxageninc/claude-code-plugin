@@ -35,7 +35,7 @@ Then install the plugin from `/plugins` in a Codex session, or from the Plugins 
 
 Codex lists the skills as `oxagen:oxagen`, `oxagen:oxagen-setup`, `oxagen:steering-records` and `oxagen:sandbox-templates`. Ask Codex to set up Oxagen, and the `oxagen-setup` skill enrolls Codex with `oxagen agent register-machine --harness codex --workspace-slug <workspace> --enroll`. Codex asks you to review and trust the plugin's SessionStart hook before it runs. Codex finds skills under `skills/` alone, so the `/oxagen:` commands never reach it.
 
-**Cursor.** The Oxagen plugin for Cursor lives in [macanderson/cursor-plugin](https://github.com/macanderson/cursor-plugin), where the rewrite that gives it these skills is open and unmerged as #3. Once it lands, that plugin will carry the same skills and the same SessionStart check. This repository is the source of both, and `CONTRIBUTING.md` says how to copy a change into the Cursor plugin. Until #3 merges, what is installable from that repository is still the 0.x plugin, and `scripts/sync-cursor-plugin.sh` only runs against a checkout of #3.
+**Cursor.** The Oxagen plugin for Cursor lives in [macanderson/cursor-plugin](https://github.com/macanderson/cursor-plugin). It carries the same skills and the same SessionStart check as this plugin. This repository is the source of both, and `CONTRIBUTING.md` says how to copy a change into the Cursor plugin.
 
 ## How it fits with enrollment
 

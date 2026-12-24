@@ -16,6 +16,9 @@ so they need no new version.
 
 ### Fixed
 - `scripts/check-commands.mjs` reads the commands in a clone whose path holds a space. Before this, it read nothing there and still passed.
+- `README.md` says that the Oxagen plugin for Cursor carries the same skills and the same SessionStart check as this one. Its 1.0 rewrite merged into `macanderson/cursor-plugin` on 2026-12-16, but the text still said that only the 0.x plugin could be installed.
+- `scripts/sync-cursor-plugin.sh` names the likely cause when it refuses a folder: an old clone or the wrong folder. It says to update your clone of `macanderson/cursor-plugin`. Before this, it told people to check out the branch of the pull request that held the rewrite.
+- The 1.4.0 entry below names the Cursor plugin version that the script needs. It pointed to that same pull request.
 
 ## [1.7.2] — 2026-12-24
 
@@ -130,7 +133,7 @@ renumbers this entry and `version` in both manifests together at merge time;
 
 ### Added
 - A Codex manifest, `.codex-plugin/plugin.json`, so Codex can install the skills from this repository. `codex plugin marketplace add oxageninc/claude-code-plugin` adds the marketplace, and the plugin is installed from `/plugins` in a session or the ChatGPT desktop app's Plugins tab. The manifest points Codex at `hooks/codex-hooks.json`, declares `skills` as `./skills/`, which is the only place Codex finds them, and declares `commands` as an empty array — Codex's installer migrates a manifest's commands into skills and defaults that to `commands/` when the key is absent, so omitting it would have published this repository's Claude-only commands to Codex as skills.
-- `scripts/sync-cursor-plugin.sh`, which copies the skills and `hooks/session-start` into the Oxagen plugin for Cursor. `--check` only compares. It needs a checkout of macanderson/cursor-plugin#3, which is open and unmerged: `main` there is still the 0.x plugin and carries no `.cursor-plugin/plugin.json` named `oxagen`.
+- `scripts/sync-cursor-plugin.sh`, which copies the skills and `hooks/session-start` into the Oxagen plugin for Cursor. `--check` only compares. It needs a clone of `macanderson/cursor-plugin` at 1.0.0 or later, the first version with a `.cursor-plugin/plugin.json` named `oxagen`.
 - `scripts/check-manifests.sh`, which holds `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json` and the `.claude-plugin/marketplace.json` entry to the same name, version, homepage, repository, license and keywords. Nothing held them together but a sentence in CONTRIBUTING.md.
 - `.github/workflows/guards.yml`, the repository's first workflow and its only one. It runs `check-manifests.sh`, parses every shipped shell and Node script, runs the tests under `scripts/`, and checks that each command's front matter parses and carries a quoted `description`. Without it nothing started `check-manifests.sh`, so the drift it exists to catch was caught by whoever remembered. It installs nothing and builds nothing: a few Actions minutes a month.
 
