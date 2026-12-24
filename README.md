@@ -19,7 +19,7 @@ Then run:
 /oxagen:setup
 ```
 
-`/oxagen:setup` installs the `oxagen` CLI if it is missing (it asks first), signs you in, and enrolls this machine with `oxagen agent enroll --harness claude-code`. Start a new Claude Code session afterwards. `/mcp` then lists `oxagen`, and `/oxagen:doctor` checks that steering answers.
+`/oxagen:setup` installs the `oxagen` CLI if it is missing (it asks first), signs you in, and enrolls this machine with `oxagen agent register-machine --harness claude-code --workspace-slug <workspace> --enroll`. An organization Owner, or an Admin or a Member of that workspace, can run it. Start a new Claude Code session afterwards. `/mcp` then lists `oxagen`, and `/oxagen:doctor` checks that steering answers.
 
 ## Codex and Cursor
 
@@ -33,7 +33,7 @@ codex plugin marketplace add oxageninc/claude-code-plugin
 
 Then install the plugin from `/plugins` in a Codex session, or from the Plugins tab in the ChatGPT desktop app. Those are the documented install surfaces; `codex plugin` itself documents only the `marketplace` subcommands.
 
-Codex lists the skills as `oxagen:oxagen`, `oxagen:oxagen-setup`, `oxagen:steering-records` and `oxagen:sandbox-templates`. Ask Codex to set up Oxagen, and the `oxagen-setup` skill enrolls Codex with `oxagen agent enroll --harness codex`. Codex asks you to review and trust the plugin's SessionStart hook before it runs. Codex finds skills under `skills/` alone, so the `/oxagen:` commands never reach it.
+Codex lists the skills as `oxagen:oxagen`, `oxagen:oxagen-setup`, `oxagen:steering-records` and `oxagen:sandbox-templates`. Ask Codex to set up Oxagen, and the `oxagen-setup` skill enrolls Codex with `oxagen agent register-machine --harness codex --workspace-slug <workspace> --enroll`. Codex asks you to review and trust the plugin's SessionStart hook before it runs. Codex finds skills under `skills/` alone, so the `/oxagen:` commands never reach it.
 
 **Cursor.** The Oxagen plugin for Cursor lives in [macanderson/cursor-plugin](https://github.com/macanderson/cursor-plugin), where the rewrite that gives it these skills is open and unmerged as #3. Once it lands, that plugin will carry the same skills and the same SessionStart check. This repository is the source of both, and `CONTRIBUTING.md` says how to copy a change into the Cursor plugin. Until #3 merges, what is installable from that repository is still the 0.x plugin, and `scripts/sync-cursor-plugin.sh` only runs against a checkout of #3.
 
