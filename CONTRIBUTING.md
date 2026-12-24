@@ -25,31 +25,40 @@ once and record in your pull request what the binary actually offers: no
 automated check can install the plugin into a real Codex, so this recipe is
 what stands in for that.
 
-Check the manifests agree before you push:
+## Checks
+
+Run this one command before you push:
 
 ```bash
-scripts/check-manifests.sh
+scripts/check.sh
 ```
 
-## What CI checks
+GitHub Actions does not start jobs on this account, so nothing else runs these
+checks. `.github/workflows/guards.yml` calls the same script and is there for the
+day Actions comes back.
 
-`.github/workflows/guards.yml` runs one job, `manifests, syntax and tests`, on
-every pull request and on each push to `main`. It installs nothing and makes no
-network call beyond the checkout. Its steps:
+The script needs git and Node.js, and it installs nothing. It stops at the first
+check that fails and names what to fix. It checks, in this order:
 
-- **The two manifests and the marketplace entry agree** — `scripts/check-manifests.sh`.
-- **Every shipped shell script parses** — `bash -n` over `scripts/` and `hooks/session-start`.
-- **Every shipped Node script parses** — `node --check` over `scripts/*.mjs`.
-- **Tests** — `node --test scripts/*.test.mjs`.
-- **Every command's front matter parses, and names a description** —
-  `scripts/check-commands.mjs`, which parses the front-matter block rather than
-  matching its delimiters.
-- **The version is not older than the base branch's** — on a pull request only.
-  Two branches bumping from one release each agree with themselves, so this is
-  what stops the second to merge advertising a stale version.
+- **Manifests.** The Claude Code manifest, the Codex manifest and the marketplace
+  entry agree (`scripts/check-manifests.sh`).
+- **Shell scripts.** Each one parses with `bash -n`. On a Mac this uses the bash
+  3.2 that macOS ships, because the plugin has to run there.
+- **Node scripts.** Each `.mjs` file parses with `node --check`.
+- **Commands.** Each file in `commands/` has front matter that parses and names a
+  description (`scripts/check-commands.mjs`).
+- **Version order.** Your branch does not set a version older than the one on
+  `origin/main`.
+- **New version for shipped changes.** If your branch changes a file that an
+  install uses, the version has to move past the one on `origin/main`. See
+  [Versions](#versions).
+- **Tests.** Every `*.test.mjs` file passes, in `scripts/`, `hooks/` and any
+  other folder. To run them alone, use
+  `node --test scripts/*.test.mjs hooks/*.test.mjs`.
 
-Run the first five locally before you push; each one is the command above, and
-none of them needs a network.
+The script fetches `origin/main` first. With no network it compares your branch
+with the copy your clone already has, and says so. If your pull request goes into
+another branch, name that branch: `scripts/check.sh origin/<branch>`.
 
 ## Rules for this plugin
 
@@ -104,6 +113,8 @@ An agent exists so a judgement runs outside the session that produced the work. 
 ## Versions
 
 Follow [SemVer](https://semver.org). Bump `version` in `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` together, and add a `CHANGELOG.md` entry in the same pull request.
+
+Claude Code updates an install only when the version moves. If you change a shipped file and leave the version alone, nobody who already has that version receives the change. `scripts/check.sh` fails when that would happen. Files that no install reads, such as this one, the tests and the workflow, need no new version. `is_shipped` in the script holds the list.
 
 ## Reporting issues
 

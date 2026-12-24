@@ -7,6 +7,16 @@ the parent platform release.
 
 ## [Unreleased]
 
+These changes are for people who work on this repository. No install uses them,
+so the version stays at 1.7.1.
+
+### Added
+- `scripts/check.sh` runs every check on this repository with one command. The checks used to be written in the `guards` workflow, which now calls the script. `scripts/check.test.mjs` breaks each check in turn and confirms the script fails.
+- A check that fails when a shipped file changes and the version does not. #10 and #11 merged that way, and no 1.7.0 install received either one until 1.7.1.
+
+### Fixed
+- `scripts/check-commands.mjs` reads the commands in a clone whose path holds a space. Before this, it read nothing there and still passed.
+
 ## [1.7.1] — 2026-12-24
 
 This version carries the fixes from #11 and the icon from #10. Both merged after

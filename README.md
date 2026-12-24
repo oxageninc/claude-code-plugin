@@ -159,6 +159,7 @@ scripts/
   watch-run              reads a sandbox run every 30 seconds for /oxagen:watch-run
                          needs bash, as Claude Code's own Bash tool does
   sync-cursor-plugin.sh  copies the skills and the hook into cursor-plugin
+  check.sh               runs every check on this repository; run it before you push
   check-manifests.sh     checks the three manifests still agree
 ```
 

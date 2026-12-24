@@ -17,8 +17,9 @@
 // deliberately so: a command whose front matter needs more than this should
 // fail the check and be discussed, not be loaded by halves.
 
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const KEY = /^([A-Za-z][A-Za-z0-9_-]*):(?:[ \t]+(.*))?$/;
 
@@ -111,6 +112,9 @@ function main(dir) {
   console.log(`every command's front matter parses: ${checked} checked`);
 }
 
-if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
+// Compared as real paths. `import.meta.url` writes a space as `%20` and has
+// symlinks resolved, so comparing it with the bare argument was false in a clone
+// under such a path. The check then read no command and still exited 0.
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   main(process.argv[2] ?? "commands");
 }
