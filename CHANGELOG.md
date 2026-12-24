@@ -8,7 +8,7 @@ the parent platform release.
 ## [Unreleased]
 
 These changes are for people who work on this repository. No install uses them,
-so the version stays at 1.7.1.
+so they need no new version.
 
 ### Added
 - `scripts/check.sh` runs every check on this repository with one command. The checks used to be written in the `guards` workflow, which now calls the script. `scripts/check.test.mjs` breaks each check in turn and confirms the script fails.
