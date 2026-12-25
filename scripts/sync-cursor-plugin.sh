@@ -18,9 +18,9 @@
 # Cursor manifest, and it refuses to overwrite uncommitted changes there or to
 # write into a destination that is not a git work tree.
 #
-# The destination must be a checkout that carries .cursor-plugin/plugin.json
-# with name "oxagen". macanderson/cursor-plugin#3 is what adds it; until that
-# pull request lands, point this script at that branch.
+# The destination must be a clone that carries .cursor-plugin/plugin.json with
+# name "oxagen". The Cursor plugin has carried it since 1.0.0, so a clone from
+# before that release has to be updated first.
 
 set -euo pipefail
 unset CDPATH
@@ -89,16 +89,16 @@ read_name() {
         exit 2
     fi
 }
-# `set -e` aborts on a failed assignment, and jq — the preferred reader and the
-# first branch — exits 2 on a missing file. So the message below never printed on
-# the one path it was written for: a maintainer pointing this script at today's
-# cursor-plugin main got a bare exit 2 and no explanation.
+# jq, the reader tried first, exits 2 on a missing file, and `set -e` stops the
+# script on a failed assignment. Without this test, someone who points the script
+# at an old clone or the wrong folder gets a bare exit 2 and never sees the
+# message below.
 if ! name="$(read_name "$manifest")"; then
     name=""
 fi
 if [ "$name" != "oxagen" ]; then
-    echo "$dest is not a checkout of the Oxagen plugin for Cursor: $manifest is missing, or its name is not oxagen." >&2
-    echo "The rewrite that adds it is macanderson/cursor-plugin#3, which is open and unmerged. Until it lands, check out that branch and point this script at it." >&2
+    echo "$dest is not a current clone of the Oxagen plugin for Cursor: $manifest is missing, or its name is not oxagen." >&2
+    echo "The likely cause is an old clone or the wrong folder. Update your clone of macanderson/cursor-plugin to the latest main, then point this script at it." >&2
     exit 2
 fi
 for part in skills hooks/session-start; do
