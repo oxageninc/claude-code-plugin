@@ -14,7 +14,7 @@ body:
       value: |
         - [ ] Implementation complete
         - [ ] Scoped tests added/updated and passing
-        - [ ] Full CI green
+        - [ ] `scripts/check.sh` passes
         - [ ] Code comments and docs updated
         - [ ] Residue filed as new issues (triage label only)
     validations: { required: true }
